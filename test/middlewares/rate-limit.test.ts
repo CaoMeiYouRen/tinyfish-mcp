@@ -101,4 +101,21 @@ describe('rateLimitMiddleware', () => {
         })
         expect(third.status).toBe(429)
     })
+
+    it('should use the last X-Forwarded-For entry when proxy is trusted', async () => {
+        process.env.RATE_LIMIT_ENABLED = 'true'
+        process.env.RATE_LIMIT_MAX = '1'
+        process.env.TRUST_PROXY = 'true'
+        const app = createApp()
+
+        const first = await app.request('/api', {
+            headers: { 'X-Forwarded-For': '1.1.1.1, 9.9.9.9' },
+        })
+        expect(first.status).toBe(200)
+
+        const second = await app.request('/api', {
+            headers: { 'X-Forwarded-For': '2.2.2.2, 9.9.9.9' },
+        })
+        expect(second.status).toBe(429)
+    })
 })

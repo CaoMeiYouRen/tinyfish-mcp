@@ -48,9 +48,10 @@ function getClientIp(c: Context): string {
             return realIp
         }
         const forwardedFor = c.req.header('x-forwarded-for')
-        const firstIp = forwardedFor?.split(',')[0]?.trim()
-        if (firstIp) {
-            return firstIp
+        // 取最后一段：代理追加场景下，客户端自带的伪造值通常在最左侧。
+        const lastIp = forwardedFor?.split(',').at(-1)?.trim()
+        if (lastIp) {
+            return lastIp
         }
     }
 
