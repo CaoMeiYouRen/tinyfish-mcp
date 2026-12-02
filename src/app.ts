@@ -6,10 +6,11 @@ import { showRoutes } from 'hono/dev'
 import { env } from 'hono/adapter'
 import { bodyLimit } from 'hono/body-limit'
 import { requestId } from 'hono/request-id'
-import { __DEV__ } from './env'
+import { __DEV__, parseCsvEnv } from './env'
 import { loggerMiddleware } from './middlewares/logger'
 import { errorhandler, notFoundHandler } from './middlewares/error'
 import { authMiddleware } from './middlewares/auth'
+import { originMiddleware } from './middlewares/origin'
 import { rateLimitMiddleware } from './middlewares/rate-limit'
 import { mcpHttpHandler } from './transports/http'
 import { Bindings } from './types'
@@ -30,11 +31,19 @@ app.use((c, next) => {
     return timeout(TIMEOUT)(c, next)
 })
 app.use((c, next) => {
-    const MAX_BODY_SIZE = parseInt(env(c).MAX_BODY_SIZE) || 100 * 1024 * 1024 // 默认 100MB
+    const MAX_BODY_SIZE = parseInt(env(c).MAX_BODY_SIZE) || 4 * 1024 * 1024 // 默认 4MB
     return bodyLimit({ maxSize: MAX_BODY_SIZE })(c, next)
 })
 
-app.use(cors())
+app.use((c, next) => {
+    // 默认不发送 CORS 头；只有显式配置 CORS_ORIGINS 才允许浏览器跨域访问。
+    const origins = parseCsvEnv(env(c).CORS_ORIGINS)
+        .filter((origin) => origin !== '*')
+    if (origins.length === 0) {
+        return next()
+    }
+    return cors({ origin: origins })(c, next)
+})
 app.use(secureHeaders())
 
 app.onError(errorhandler)
@@ -53,7 +62,7 @@ app.all('/', (c) => c.json({
 
 app.route('/', routes)
 
-app.all('/mcp', authMiddleware, rateLimitMiddleware, (c) => mcpHttpHandler(c))
+app.all('/mcp', originMiddleware, rateLimitMiddleware, authMiddleware, (c) => mcpHttpHandler(c))
 
 if (__DEV__) {
     showRoutes(app, {

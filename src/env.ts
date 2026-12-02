@@ -22,7 +22,7 @@ export const __DEV__ = process.env.NODE_ENV === 'development'
 
 export const PORT = parseInt(process.env.PORT || '3000') || 3000
 
-function parseCsvEnv(value: string | undefined): string[] {
+export function parseCsvEnv(value: string | undefined): string[] {
     return value ? value.split(',').map((item) => item.trim()).filter(Boolean) : []
 }
 

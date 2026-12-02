@@ -12,4 +12,5 @@ logger.info(`${name} 启动成功，访问地址：http://localhost:${PORT}`)
 export default {
     fetch: app.fetch,
     port: PORT,
+    hostname: process.env.HOST || undefined,
 }
