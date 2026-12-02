@@ -2,6 +2,22 @@ import type { Context } from 'hono'
 import type { Next } from 'hono/types'
 import { env } from 'hono/adapter'
 
+function constantTimeEqual(left: string, right: string): boolean {
+    const encoder = new TextEncoder()
+    const leftBytes = encoder.encode(left)
+    const rightBytes = encoder.encode(right)
+
+    if (leftBytes.length !== rightBytes.length) {
+        return false
+    }
+
+    let diff = 0
+    for (let i = 0; i < leftBytes.length; i++) {
+        diff |= leftBytes[i] ^ rightBytes[i]
+    }
+    return diff === 0
+}
+
 export async function authMiddleware(c: Context, next: Next) {
     const authEnabled = env(c).AUTH_ENABLED !== 'false'
     if (!authEnabled) {
@@ -16,7 +32,9 @@ export async function authMiddleware(c: Context, next: Next) {
     const validTokens = [authToken, ...authTokens].filter(Boolean)
 
     if (validTokens.length === 0) {
-        return next()
+        return c.json({
+            error: 'Authentication is enabled but no token is configured. Set AUTH_TOKEN or AUTH_TOKENS, or explicitly set AUTH_ENABLED=false.',
+        }, 503)
     }
 
     const authHeader = c.req.header('Authorization')
@@ -28,7 +46,7 @@ export async function authMiddleware(c: Context, next: Next) {
         ? authHeader.slice(7)
         : authHeader
 
-    if (!validTokens.includes(token)) {
+    if (!validTokens.some((validToken) => constantTimeEqual(validToken, token))) {
         return c.json({ error: 'Invalid token' }, 401)
     }
 

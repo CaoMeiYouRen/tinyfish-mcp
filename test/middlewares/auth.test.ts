@@ -62,12 +62,12 @@ describe('authMiddleware', () => {
         expect(res.status).toBe(200)
     })
 
-    it('should pass when no tokens configured', async () => {
+    it('should fail closed when auth is enabled but no tokens configured', async () => {
         process.env.AUTH_ENABLED = 'true'
         process.env.AUTH_TOKEN = ''
         process.env.AUTH_TOKENS = ''
         const app = createApp()
         const res = await app.request('/protected')
-        expect(res.status).toBe(200)
+        expect(res.status).toBe(503)
     })
 })
