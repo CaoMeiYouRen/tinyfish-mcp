@@ -28,6 +28,37 @@ describe('FetchParamsSchema', () => {
         expect(result.success).toBe(false)
     })
 
+    it('should reject non-http(s) protocols', () => {
+        for (const url of ['file:///etc/passwd', 'javascript:alert(1)', 'ftp://example.com/a']) {
+            const result = FetchParamsSchema.safeParse({ urls: [url] })
+            expect(result.success).toBe(false)
+        }
+    })
+
+    it('should reject localhost, private and metadata addresses', () => {
+        const urls = [
+            'http://localhost:3000',
+            'http://127.0.0.1/',
+            'http://10.0.0.1/',
+            'http://172.16.0.1/',
+            'http://192.168.1.1/',
+            'http://169.254.169.254/latest/meta-data',
+            'http://[::1]/',
+            'http://metadata.google.internal/',
+        ]
+        for (const url of urls) {
+            const result = FetchParamsSchema.safeParse({ urls: [url] })
+            expect(result.success).toBe(false)
+        }
+    })
+
+    it('should accept public http(s) urls', () => {
+        for (const url of ['https://example.com', 'http://example.com/path?q=1']) {
+            const result = FetchParamsSchema.safeParse({ urls: [url] })
+            expect(result.success).toBe(true)
+        }
+    })
+
     it('should accept optional format', () => {
         const result = FetchParamsSchema.safeParse({ urls: ['https://example.com'], format: 'markdown' })
         expect(result.success).toBe(true)

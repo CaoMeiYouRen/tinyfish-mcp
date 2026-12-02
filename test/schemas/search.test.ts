@@ -20,6 +20,16 @@ describe('SearchParamsSchema', () => {
         expect(result.success).toBe(false)
     })
 
+    it('should fail if query is too long', () => {
+        const result = SearchParamsSchema.safeParse({ query: 'a'.repeat(2001) })
+        expect(result.success).toBe(false)
+    })
+
+    it('should fail if location or language is too long', () => {
+        expect(SearchParamsSchema.safeParse({ query: 'test', location: 'a'.repeat(101) }).success).toBe(false)
+        expect(SearchParamsSchema.safeParse({ query: 'test', language: 'a'.repeat(101) }).success).toBe(false)
+    })
+
     it('should accept optional page within range', () => {
         const result = SearchParamsSchema.safeParse({ query: 'test', page: 5 })
         expect(result.success).toBe(true)
