@@ -8,10 +8,14 @@ services:
     environment:
       # --- 必填 ---
       TINYFISH_API_KEY: ${TINYFISH_API_KEY}
-      # --- 鉴权（HTTP 模式下推荐开启） ---
+      # --- 鉴权（HTTP 模式必填；未配置 token 时 /mcp 返回 503） ---
       AUTH_TOKEN: ${AUTH_TOKEN:-}
       # AUTH_TOKENS: ${AUTH_TOKENS:-}
-      # AUTH_ENABLED: 'true'
+      AUTH_ENABLED: ${AUTH_ENABLED:-true}
+      # --- 浏览器来源与反向代理 ---
+      # CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-}
+      # TRUST_PROXY: 'true'
       # --- 限流（HTTP 模式下推荐开启） ---
       # RATE_LIMIT_ENABLED: 'true'
       # RATE_LIMIT_WINDOW: '60000'

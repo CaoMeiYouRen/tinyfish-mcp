@@ -106,8 +106,13 @@ docker run -d \
 
 ```bash
 docker build -t tinyfish-mcp .
-docker run -d -p 3000:3000 -e TINYFISH_API_KEY=<your-api-key> tinyfish-mcp
+docker run -d -p 3000:3000 \
+  -e TINYFISH_API_KEY=<your-api-key> \
+  -e AUTH_TOKEN=<your-auth-token> \
+  tinyfish-mcp
 ```
+
+> 未设置 `AUTH_TOKEN` / `AUTH_TOKENS` 时，`/mcp` 会返回 `503`。本地构建时也不要让 `.env` 进入构建上下文；仓库的 `.dockerignore` 已默认排除。
 
 容器化部署后，MCP 客户端配置：
 
@@ -144,6 +149,8 @@ vercel
 
 - `TINYFISH_API_KEY`
 - `AUTH_TOKEN`
+- `TRUST_PROXY=true`（让限流使用平台提供的可信 IP 头）
+- 可选：`CORS_ORIGINS`（仅浏览器 MCP 客户端需要）、`MCP_ALLOWED_HOSTS`
 
 ### 4.3 CLI 部署并设置环境变量
 
@@ -184,13 +191,16 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # 覆盖而不是追加，避免客户端伪造 X-Forwarded-For
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 180s;
         proxy_buffering off;
     }
 }
 ```
+
+同时为服务设置 `TRUST_PROXY=true`，限流才会使用 `X-Real-IP` / `X-Forwarded-For` 中的可信地址。
 
 > MCP SSE 连接需要长连接支持，务必设置 `proxy_read_timeout` 和 `proxy_buffering off`。
 

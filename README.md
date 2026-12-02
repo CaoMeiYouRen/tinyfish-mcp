@@ -81,6 +81,8 @@ npx -y tinyfish-mcp-server
 # 服务运行在 http://localhost:3000
 ```
 
+> `AUTH_ENABLED` 默认开启。未设置 `AUTH_TOKEN` / `AUTH_TOKENS` 时，`/mcp` 会返回 `503` 而不是匿名放行；如需关闭鉴权，必须显式设置 `AUTH_ENABLED=false`，且只应在可信本地环境使用。
+
 在 MCP 客户端中配置：
 
 ```json
@@ -102,13 +104,18 @@ npx -y tinyfish-mcp-server
 |---|---|---|---|
 | `TINYFISH_API_KEY` | TinyFish API Key（必填） | — | 通用 |
 | `SEARCH_EXCLUDED_DOMAINS` | 额外排除的搜索域名列表，逗号分隔 | — | 通用 |
-| `AUTH_TOKEN` | 鉴权 Token | — | HTTP |
+| `AUTH_TOKEN` | 鉴权 Token；开启鉴权时必填 | — | HTTP |
 | `AUTH_TOKENS` | 多 Token（逗号分隔） | — | HTTP |
-| `AUTH_ENABLED` | 鉴权开关 | `true` | HTTP |
+| `AUTH_ENABLED` | 鉴权开关；开启但未配置 token 时 `/mcp` 返回 503 | `true` | HTTP |
+| `CORS_ORIGINS` | 允许的浏览器 Origin（逗号分隔）；不配置则不发送 CORS 头，并拒绝带 Origin 的 `/mcp` 请求 | — | HTTP |
+| `MCP_ALLOWED_HOSTS` | `/mcp` 允许的 Host（含端口，逗号分隔），用于 DNS rebinding 防护 | — | HTTP |
+| `TRUST_PROXY` | 是否信任反向代理写入的 `X-Real-IP` / `X-Forwarded-For` | `false` | HTTP |
+| `HOST` | 监听地址；本地使用建议 `127.0.0.1`，容器内保持默认 | — | HTTP |
 | `RATE_LIMIT_ENABLED` | 限流开关 | `true` | HTTP |
 | `RATE_LIMIT_WINDOW` | 限流窗口（ms） | `60000` | HTTP |
-| `RATE_LIMIT_MAX` | 窗口内最大请求数 | `30` | HTTP |
+| `RATE_LIMIT_MAX` | 窗口内最大请求数（按可信来源 IP） | `30` | HTTP |
 | `PORT` | HTTP 端口 | `3000` | HTTP |
+| `MAX_BODY_SIZE` | 请求体最大值（字节） | `4194304`（4MB） | HTTP |
 
 ## 文档
 

@@ -44,7 +44,7 @@ tinyfish-mcp 提供两个 MCP 工具：
 
 | 参数 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `urls` | `string[]` | 是 | 目标 URL 列表（1–10 个） |
+| `urls` | `string[]` | 是 | 目标 URL 列表（1–10 个），仅允许公网 `http(s)` 地址 |
 | `format` | `string` | 否 | 返回格式：`markdown`（默认）、`html`、`json` |
 | `links` | `boolean` | 否 | 是否提取页面内链接，默认 false |
 | `imageLinks` | `boolean` | 否 | 是否提取图片链接，默认 false |
@@ -178,19 +178,44 @@ export AUTH_TOKENS=token1,token2,token3
 
 每个 Token 均可独立鉴权通过，适合多用户或多客户端场景。
 
+### 未配置 Token 时的行为
+
+`AUTH_ENABLED` 默认开启。只要开启鉴权但既没有 `AUTH_TOKEN` 也没有 `AUTH_TOKENS`，`/mcp` 会直接返回 `503`，不会匿名放行。请至少配置一个强随机 Token。
+
 ### 关闭鉴权
 
 ```bash
 export AUTH_ENABLED=false
 ```
 
-> 仅在开发或内网环境下使用，公网部署务必开启鉴权。
+> 仅在开发或完全可信的内网环境使用；公网部署必须保持鉴权开启。
+
+---
+
+## 浏览器来源与 CORS
+
+MCP 原生客户端不会发送 `Origin`。为避免任意网页驱动本机/内网服务，默认：
+
+- 不发送任何 CORS 响应头
+- 带 `Origin` 的 `/mcp` 请求返回 `403`
+
+如需使用浏览器版 MCP 客户端（如 MCP Inspector），显式配置允许的来源：
+
+```bash
+export CORS_ORIGINS=http://localhost:6274
+```
+
+反向代理后如需启用 DNS rebinding 校验，可配置 Host 白名单（包含端口）：
+
+```bash
+export MCP_ALLOWED_HOSTS=mcp.example.com
+```
 
 ---
 
 ## 限流配置
 
-默认限流策略：**每 60 秒最多 30 个请求**（基于 IP 或 Token）。
+默认限流策略：**每 60 秒最多 30 个请求**，按可信来源 IP 计数。
 
 可通过环境变量调整：
 
@@ -202,6 +227,14 @@ RATE_LIMIT_MAX=5
 # 关闭限流
 RATE_LIMIT_ENABLED=false
 ```
+
+默认直接使用连接套接字地址，不信任客户端自带的 `X-Forwarded-For`。部署在反向代理之后时设置：
+
+```bash
+export TRUST_PROXY=true
+```
+
+并确保代理**覆盖**写入 `X-Real-IP`（推荐）或 `X-Forwarded-For`，而不是追加客户端传入的值。Vercel / Cloudflare 等 Serverless 环境的内存限流只在单个实例内生效，多实例场景建议在平台层追加限流。
 
 ---
 

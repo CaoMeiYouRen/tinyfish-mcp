@@ -456,10 +456,11 @@ app.post("/mcp/message", authMiddleware, rateLimitMiddleware, mcpMessageHandler)
 // AUTH_TOKENS=token1,token2,token3  # 多 Token（逗号分隔）
 
 // 中间件逻辑：
-// 1. 检查 Authorization 头是否存在
-// 2. 提取 Bearer token
-// 3. 与配置的 token 列表比对
-// 4. 不匹配则返回 401
+// 1. 开启鉴权但没有配置任何 token 时返回 503（fail-closed）
+// 2. 检查 Authorization 头是否存在
+// 3. 提取 Bearer token
+// 4. 与配置的 token 列表做常量时间比对
+// 5. 不匹配则返回 401
 ```
 
 - Stdio 模式下不启用鉴权（本地进程访问）
@@ -476,13 +477,14 @@ app.post("/mcp/message", authMiddleware, rateLimitMiddleware, mcpMessageHandler)
 // RATE_LIMIT_MAX=30                # 窗口内最大请求数，默认 30
 
 // 中间件逻辑：
-// 1. 基于 IP 或 Token 作为限流 key
-// 2. 使用内存 Map + 滑动窗口算法计数
+// 1. 基于可信来源 IP 作为限流 key（不信任客户端自带 XFF）
+// 2. 使用内存 Map + 滑动窗口算法计数，带过期清理与容量上限
 // 3. 超出限制返回 429 Too Many Requests
 ```
 
 - Stdio 模式下不启用限流
 - 使用内存存储，不依赖 Redis 等外部服务（初版简化）
+- 限流位于鉴权之前，认证失败的请求同样受 IP 限流约束
 
 ---
 
@@ -563,14 +565,18 @@ MCP Handler → Zod 校验 → Service → Adapter → SDK → 结果返回
 |---|---|---|---|
 | `TINYFISH_API_KEY` | TinyFish API Key（必填） | — | Stdio + HTTP |
 | `SEARCH_EXCLUDED_DOMAINS` | 额外排除的搜索域名列表（逗号分隔） | — | Stdio + HTTP |
-| `AUTH_ENABLED` | HTTP 鉴权开关 | `true` | HTTP |
+| `AUTH_ENABLED` | HTTP 鉴权开关；开启但未配置 token 时 `/mcp` 返回 503 | `true` | HTTP |
 | `AUTH_TOKEN` | 鉴权 Token（单 Token 场景） | — | HTTP |
 | `AUTH_TOKENS` | 鉴权 Tokens（逗号分隔，多 Token） | — | HTTP |
+| `CORS_ORIGINS` | 允许的浏览器 Origin（逗号分隔） | — | HTTP |
+| `MCP_ALLOWED_HOSTS` | `/mcp` 允许的 Host（含端口） | — | HTTP |
+| `TRUST_PROXY` | 是否信任反向代理写入的 IP 头 | `false` | HTTP |
 | `RATE_LIMIT_ENABLED` | 限流开关 | `true` | HTTP |
 | `RATE_LIMIT_WINDOW` | 限流时间窗口（ms） | `60000` | HTTP |
 | `RATE_LIMIT_MAX` | 窗口内最大请求数 | `30` | HTTP |
+| `HOST` | HTTP 监听地址 | 所有地址 | HTTP |
 | `PORT` | HTTP 服务端口 | `3000` | HTTP |
-| `MAX_BODY_SIZE` | 请求体最大大小 | `104857600` (100MB) | HTTP |
+| `MAX_BODY_SIZE` | 请求体最大大小 | `4194304` (4MB) | HTTP |
 
 ### TinyFish API 速率限制（参考）
 

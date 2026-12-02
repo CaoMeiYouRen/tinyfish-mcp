@@ -9,8 +9,8 @@ assets = { directory = "public" }
 [vars]
 # 超时时间(ms)
 TIMEOUT = 60000
-# 最大请求体大小(字节)，默认 100MB
-MAX_BODY_SIZE = 104857600
+# 最大请求体大小(字节)，默认 4MB
+MAX_BODY_SIZE = 4194304
 
 [env.dev]
 # Development 环境配置
