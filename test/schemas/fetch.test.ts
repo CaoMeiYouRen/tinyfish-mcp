@@ -44,6 +44,7 @@ describe('FetchParamsSchema', () => {
             'http://192.168.1.1/',
             'http://169.254.169.254/latest/meta-data',
             'http://[::1]/',
+            'http://[::ffff:127.0.0.1]/',
             'http://metadata.google.internal/',
         ]
         for (const url of urls) {

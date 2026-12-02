@@ -29,9 +29,8 @@ function isPrivateHostname(hostname: string): boolean {
         return true
     }
 
-    // 回环、未指定、唯一本地地址（fc00::/7）与链路本地地址（fe80::/10）。
-    return hostname === '::1'
-        || hostname === '::'
+    // 回环、未指定、IPv4-mapped、唯一本地地址（fc00::/7）与链路本地地址（fe80::/10）。
+    return /^::/.test(hostname)
         || /^(?:fc|fd)[0-9a-f]{2}:/i.test(hostname)
         || /^fe[89ab][0-9a-f]:/i.test(hostname)
 }
