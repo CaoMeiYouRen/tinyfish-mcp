@@ -199,7 +199,7 @@ MCP 原生客户端不会发送 `Origin`。为避免任意网页驱动本机/内
 - 不发送任何 CORS 响应头
 - 带 `Origin` 的 `/mcp` 请求返回 `403`
 
-如需使用浏览器版 MCP 客户端（如 MCP Inspector），显式配置允许的来源：
+如需使用浏览器版 MCP 客户端（如 MCP Inspector），显式配置允许的来源（不支持 `*`）：
 
 ```bash
 export CORS_ORIGINS=http://localhost:6274
