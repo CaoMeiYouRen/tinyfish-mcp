@@ -1,5 +1,19 @@
 # tinyfish-mcp
 
+## [1.1.4](https://github.com/CaoMeiYouRen/tinyfish-mcp/compare/v1.1.3...v1.1.4) (2026-12-02)
+
+
+### 🐛 Bug 修复
+
+* **auth:** 鉴权开启但未配置 token 时拒绝请求 ([f9c8654](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/f9c8654))
+* **error:** 生产环境隐藏内部错误详情 ([30851ea](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/30851ea))
+* **http:** 校验 MCP 请求来源并收紧 CORS ([175dfbc](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/175dfbc))
+* **rate-limit:** 使用可信 IP 并限制存储增长 ([7d11a8b](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/7d11a8b))
+* **rate-limit:** 取 X-Forwarded-For 最后一段 ([3256636](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/3256636))
+* **schemas:** 拦截 IPv4-mapped IPv6 地址 ([2c57837](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/2c57837))
+* **schemas:** 限制抓取 URL 与搜索输入 ([90778db](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/90778db))
+* **security:** 停止在开发模式输出环境变量 ([ffb5cae](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/ffb5cae))
+
 ## [1.1.3](https://github.com/CaoMeiYouRen/tinyfish-mcp/compare/v1.1.2...v1.1.3) (2026-06-21)
 
 
