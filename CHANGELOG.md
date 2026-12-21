@@ -1,5 +1,12 @@
 # tinyfish-mcp
 
+## [1.1.5](https://github.com/CaoMeiYouRen/tinyfish-mcp/compare/v1.1.4...v1.1.5) (2026-12-21)
+
+
+### 🐛 Bug 修复
+
+* **deps:** 升级 tar、glob、minimatch 修复安全告警 ([203017a](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/203017a))
+
 ## [1.1.4](https://github.com/CaoMeiYouRen/tinyfish-mcp/compare/v1.1.3...v1.1.4) (2026-12-02)
 
 
