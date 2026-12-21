@@ -11,6 +11,7 @@ FROM nodejs AS builder
 WORKDIR /app
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml /app/
+COPY patches /app/patches
 
 RUN pnpm i --frozen-lockfile
 
