@@ -1,5 +1,12 @@
 # tinyfish-mcp
 
+## [1.2.1](https://github.com/CaoMeiYouRen/tinyfish-mcp/compare/v1.2.0...v1.2.1) (2026-12-23)
+
+
+### 🐛 Bug 修复
+
+* **ci:** 将 Node 最低版本基线提升至 22.18.0 ([94e7e16](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/94e7e16))
+
 # [1.2.0](https://github.com/CaoMeiYouRen/tinyfish-mcp/compare/v1.1.5...v1.2.0) (2026-12-23)
 
 
