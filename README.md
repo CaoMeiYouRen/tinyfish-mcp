@@ -10,7 +10,7 @@
   <a href="https://github.com/CaoMeiYouRen/tinyfish-mcp/actions?query=workflow%3ARelease" target="_blank">
     <img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/CaoMeiYouRen/tinyfish-mcp/release.yml?branch=master">
   </a>
-  <img src="https://img.shields.io/badge/node-%3E%3D22.13.0-blue.svg" />
+  <img src="https://img.shields.io/badge/node-%3E%3D22.18.0-blue.svg" />
   <a href="https://github.com/CaoMeiYouRen/tinyfish-mcp#readme" target="_blank">
     <img alt="Documentation" src="https://img.shields.io/badge/documentation-yes-brightgreen.svg" />
   </a>
@@ -127,7 +127,7 @@ npx -y tinyfish-mcp-server
 
 ### 依赖要求
 
-- node >=22.13.0
+- node >=22.18.0
 
 ### 常用命令
 

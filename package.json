@@ -22,7 +22,7 @@
   },
   "packageManager": "pnpm@11.2.2",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "release": "semantic-release",
