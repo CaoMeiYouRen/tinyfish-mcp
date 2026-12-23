@@ -54,6 +54,16 @@ describe('/mcp security', () => {
         expect(res.headers.get('access-control-allow-origin')).toBe('http://localhost:6274')
     })
 
+    it('should expose MCP tools through the Hono 5 /mcp route', async () => {
+        process.env.AUTH_ENABLED = 'false'
+        const res = await mcpRequest()
+        const body = await res.text()
+
+        expect(res.status).toBe(200)
+        expect(body).toContain('"name":"search"')
+        expect(body).toContain('"name":"fetch"')
+    })
+
     it('should allow native clients without an Origin header', async () => {
         process.env.AUTH_TOKEN = 'secret'
         const res = await mcpRequest({

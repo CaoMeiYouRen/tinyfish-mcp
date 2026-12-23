@@ -4,6 +4,9 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+minimumReleaseAgeExclude:
+  - '@hono/bun@1.0.3'
+  - hono@5.0.5
 onlyBuiltDependencies:
   - esbuild
   - sharp
@@ -29,14 +32,12 @@ overrides:
   sharp: ^0.35.0
   uuid: ^11.1.1
   "@tootallnate/once": ^2.0.1
-  "@hono/node-server": ^2.0.10
+  "@hono/node-server": ^2.1.13
   esbuild: ^0.28.1
   smol-toml: ^1.7.1
   moment: ^2.31.0
   "@modelcontextprotocol/sdk": ^1.32.0
   source-map-js: ^1.2.2
-  "@vitest/mocker": ^4.1.12
-  hono: ^4.13.11
   katex: ^0.18.2
 patchedDependencies:
   commitizen@4.3.2: patches/commitizen@4.3.2.patch
