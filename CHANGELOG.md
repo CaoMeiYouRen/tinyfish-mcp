@@ -1,5 +1,12 @@
 # tinyfish-mcp
 
+# [1.2.0](https://github.com/CaoMeiYouRen/tinyfish-mcp/compare/v1.1.5...v1.2.0) (2026-12-23)
+
+
+### ✨ 新功能
+
+* **deps:** 升级 Hono 5 与工具链并适配 Bun/Node 运行时 ([171e8cb](https://github.com/CaoMeiYouRen/tinyfish-mcp/commit/171e8cb))
+
 ## [1.1.5](https://github.com/CaoMeiYouRen/tinyfish-mcp/compare/v1.1.4...v1.1.5) (2026-12-21)
 
 
