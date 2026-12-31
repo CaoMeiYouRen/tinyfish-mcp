@@ -36,3 +36,14 @@
 - Node.js 最低基线为 `22.18.0`：`tsdown@0.23.x` 要求 `^22.18.0 || ^24.11.0 || >=26.0.0`，且 Node.js 22.18+ 原生支持加载 TypeScript 配置文件；在 22.13 下缺少可选的 `unrun` 依赖会导致构建失败。
 - `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 仅豁免 `hono@5.0.5` 与 `@hono/bun@1.0.3`（2026-12-22 发布，处于升级窗口内、不足 pnpm 默认 24 小时最小发布年龄）。两者为官方包且锁文件固定精确版本与 integrity，发布满 7 天后复核移除，不扩展到包名通配或其他版本。
 - `@modelcontextprotocol/sdk@1.32.2` 仍声明依赖 `hono ^4.11.4`，因此 lockfile 保留嵌套 `hono@4.13.23` 作为其传递依赖；本服务自身使用 `hono@5.0.5`，并通过 `WebStandardStreamableHTTPServerTransport` 处理 `/mcp`。待上游 SDK 支持 Hono 5 后再移除残留，不使用 override 强制其使用 Hono 5。
+
+## 2026-12-31 js-yaml 与 ws 安全告警修复
+
+以下 HIGH 告警已在 `pnpm-workspace.yaml` 的 `overrides` 中升级传递依赖修复（均为 dev 链，源码无直接 import）：
+
+| 包 | 修复前 | 修复后 | 覆盖公告 | 依赖链说明 |
+|---|---|---|---|---|
+| `js-yaml` | `4.3.2` | `4.3.3` | GHSA-2xrw-5p2q-h55j / CVE-2026-162278 | dev 链：`vercel` → `@vercel/python-analysis`、`commitlint`/`semantic-release` → `cosmiconfig` |
+| `ws` | `8.23.1` | `8.23.4` | GHSA-rx28-c24h-x234、GHSA-w7p6-25gg-jppr、GHSA-25qv-j4h4-x525、GHSA-8862-65x6-997w | dev 链：`wrangler` → `miniflare`、`vercel` → `sandbox` |
+
+复核命令：`pnpm why js-yaml`、`pnpm why ws`、`pnpm audit --registry=https://registry.npmjs.org`。
